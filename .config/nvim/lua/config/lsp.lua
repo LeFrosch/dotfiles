@@ -92,6 +92,10 @@ local capabilities = vim.lsp.protocol.make_client_capabilities()
 capabilities = require('cmp_nvim_lsp').default_capabilities(capabilities)
 
 for server, settings in pairs(servers) do
+  -- cmd is a client option, not a server setting
+  local cmd = settings.cmd
+  settings.cmd = nil
+
+  vim.lsp.config(server, { capabilities = capabilities, settings = settings, cmd = cmd })
   vim.lsp.enable(server)
-  vim.lsp.config(server, { capabilities = capabilities, settings = settings })
 end
