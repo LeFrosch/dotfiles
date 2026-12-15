@@ -1,43 +1,27 @@
 {
   "apiKeyHelper": "cat ~/.claude/api-key",
   "permissions": {
-    "allow": [
-      "Bash(bazel:*)",
-      "Bash(git status *)",
-      "Bash(git log *)",
-      "Bash(git diff *)",
-      "Bash(git show *)",
-      "Bash(git blame *)",
-      "Bash(git rev-parse *)",
-      "Bash(git add *)",
-      "Bash(git commit *)",
-      "Bash(git fetch *)",
-      "Bash(git stash *)",
-      "Bash(gh pr view *)",
-      "Bash(gh pr list *)",
-      "Bash(gh pr checks *)",
-      "Bash(gh issue view *)",
-      "Bash(gh issue list *)"
-    ],
     "defaultMode": "plan"
   },
   "model": "opus[1m]",
-  "sandbox": {
-    "enabled": true,
-    "allowUnsandboxedCommands": false,
-    "filesystem": {
-      "allowWrite": [
-        "/tmp"
-      ]
-    },
-    "excludedCommands": [
-      "bazel:*",
-      "git:*",
-      "gh:*",
-      "flutter:*",
-      "dart:*"
-    ],
-    "autoAllow": true
+  "effortLevel": "high",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    }
   },
-  "effortLevel": "high"
+  "theme": "dark",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
 }
