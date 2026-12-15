@@ -17,12 +17,16 @@ def dark_mode() -> bool:
 
 
 def theme_name() -> str:
-    """AGENTTOOLS_THEME if set (any Textual theme), else textual-light / textual-dark by appearance."""
-    return os.environ.get("AGENTTOOLS_THEME") or ("textual-dark" if dark_mode() else "textual-light")
+    """AGENTTOOLS_THEME if set (any Textual theme), else ansi-light / ansi-dark by appearance.
+
+    The ansi themes keep the terminal's own background and foreground and take all other colors
+    from the terminal's palette, so the apps look like the rest of the terminal.
+    """
+    return os.environ.get("AGENTTOOLS_THEME") or ("ansi-dark" if dark_mode() else "ansi-light")
 
 
 class ToolApp(App):
-    """Base class for the skill TUIs: light or dark like the system."""
+    """Base class for the skill TUIs: terminal colors, light or dark like the system."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

@@ -15,6 +15,6 @@ class TuiTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("AGENTTOOLS_THEME", None)
             with mock.patch.object(tui, "dark_mode", return_value=False):
-                self.assertEqual(tui.ToolApp().theme, "textual-light")
+                self.assertEqual(tui.ToolApp().theme, "ansi-light")
             with mock.patch.object(tui, "dark_mode", return_value=True):
-                self.assertEqual(tui.ToolApp().theme, "textual-dark")
+                self.assertEqual(tui.ToolApp().theme, "ansi-dark")
