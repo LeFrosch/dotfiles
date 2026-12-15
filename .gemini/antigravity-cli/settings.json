@@ -1,0 +1,10 @@
+{
+  "model": "Gemini 4 Neon (High)",
+  "permissions": {
+    "allow": [
+      "read_file(~/.config/git)",
+      "read_file(~/dotfiles)"
+    ]
+  },
+  "toolPermission": "always-proceed"
+}
