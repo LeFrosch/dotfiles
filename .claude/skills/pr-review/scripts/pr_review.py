@@ -170,6 +170,7 @@ class ReviewApp(tui.ToolApp):
         self.title = self.review.title
         self.sub_title = f"{self.review.local_branch} -> {self.review.remote} {self.review.branch}"
         self.render_info()
+        self.query_one("#info").focus()  # j/k scroll it
 
     def render_info(self) -> None:
         r = self.review

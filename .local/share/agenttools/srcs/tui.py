@@ -1,11 +1,11 @@
 """Shared Textual helpers: a base App that follows the system light/dark appearance."""
 from __future__ import annotations
 
-import os
 import subprocess
 import sys
 
 from textual.app import App
+from textual.binding import Binding
 
 
 def dark_mode() -> bool:
@@ -17,18 +17,21 @@ def dark_mode() -> bool:
 
 
 def theme_name() -> str:
-    """AGENTTOOLS_THEME if set (any Textual theme), else ansi-light / ansi-dark by appearance.
-
-    The ansi themes keep the terminal's own background and foreground and take all other colors
-    from the terminal's palette, so the apps look like the rest of the terminal.
-    """
-    return os.environ.get("AGENTTOOLS_THEME") or ("ansi-dark" if dark_mode() else "ansi-light")
+    """ansi-light / ansi-dark by appearance: the terminal's own background, foreground and palette."""
+    return "ansi-dark" if dark_mode() else "ansi-light"
 
 
 class ToolApp(App):
-    """Base class for the skill TUIs: terminal colors, light or dark like the system, no popups."""
+    """Base class for the skill TUIs: terminal colors, light or dark like the system, no popups, j/k."""
 
     ENABLE_COMMAND_PALETTE = False
+    BINDINGS = [  # vim-style movement for whatever has focus (lists, scroll panes)
+        Binding("j", "vim('down')", show=False),
+        Binding("k", "vim('up')", show=False),
+    ]
+
+    def action_vim(self, key: str) -> None:
+        self.simulate_key(key)
 
     def notify(self, *args, **kwargs) -> None:
         """No toast notifications."""

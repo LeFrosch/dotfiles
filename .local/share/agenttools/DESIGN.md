@@ -17,7 +17,8 @@ What follows from that, so far:
 - `srcs/` holds only shared building blocks (`proc`, `fit`, `rex`, `github`, `tui`). Skill-specific
   tools live in their skill's `scripts/` and start with `#!/usr/bin/env agenttools`.
 - Textual apps derive from `tui.ToolApp`. It uses the terminal's own colors (ansi themes, light or
-  dark like the system), shows no toast notifications and has no command palette.
+  dark like the system), binds `j`/`k` for movement, shows no toast notifications and has no
+  command palette.
 - Diffs and logs show in the user's git pager, in a separate pane, not inside a TUI.
 - Python 3.9 standard library plus the pinned `requirements.txt`, one venv, `make` and `make test`.
   Tests cover the library only, not skill scripts.
