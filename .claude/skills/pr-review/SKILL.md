@@ -64,12 +64,13 @@ are the same files from `~/dotfiles`.) The script runs with the `agenttools` int
 library and Textual in `~/.local/share/agenttools`. If it reports a missing venv, run
 `make -C ~/.local/share/agenttools`.
 
-It opens a Rex tab with a Textual app: the highlighted diff on the left, commits, files, checks and
-what will happen on the right. The footer shows only the keys that apply right now:
+It opens a Rex tab with two panes. On the left is `git log -p` of the branch, without lock files, in
+the user's own git pager. On the right is a small Textual app (light or dark like the system) with
+the commits, files, checks and what will happen. Its footer shows only the keys that apply right now:
 
 - `p`: push `<sha>` to `<remote>` as `pull/<sha>` (or the `push_branch`), the same as `fit feature`.
   The push runs in the real terminal, so ssh can ask for a passphrase. It refuses if the branch moved since the tab opened.
-- `d`: show or hide lock files in the diff.
+- `d`: the full diff, lock files included, in the pager. `q` goes back.
 - `w`: after a push, open the pre-filled PR form in the browser (not with `direct`).
 - `x`: open the superseded PRs so the user can close them.
 - `q`: close the tab.

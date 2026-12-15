@@ -23,14 +23,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from rich.syntax import Syntax
 from rich.text import Text
-from textual.app import App, ComposeResult
+from textual.app import ComposeResult
 from textual.binding import Binding
-from textual.containers import Horizontal, VerticalScroll
+from textual.containers import VerticalScroll
 from textual.widgets import Footer, Header, Static
 
 import fit
+import tui
 import github
 import rex
 from proc import run
@@ -144,18 +144,15 @@ class Review:
                    "--json", "number", "--jq", ".[0].number // empty", check=False)
 
 
-class ReviewApp(App):
-    """Diff on the left, what will happen on the right, one key per step: p, w, x, q."""
+class ReviewApp(tui.ToolApp):
+    """What will happen, one key per step: p, w, x, q. The diff is in the pane next to it."""
 
-    CSS = """
-    #diff { width: 3fr; border-right: solid $panel; }
-    #info { width: 2fr; padding: 0 1; }
-    """
+    CSS = "#info { padding: 0 1; }"
     BINDINGS = [
         Binding("p", "push", "Push"),
         Binding("w", "web", "Open PR form"),
         Binding("x", "close_superseded", "Open superseded PRs"),
-        Binding("d", "toggle_excluded", "Lock files"),
+        Binding("d", "full_diff", "Full diff"),
         Binding("q", "quit", "Close"),
     ]
 
@@ -164,29 +161,20 @@ class ReviewApp(App):
         super().__init__()
         self.review = review
         self.state = "new"  # new -> pushed -> done
-        self.show_excluded = False
         self.new_pr = review.existing_pr
         self._push = push or self.push_in_terminal
         self._open_url = open_url
 
     def compose(self) -> ComposeResult:
         yield Header()
-        with Horizontal():
-            with VerticalScroll(id="diff"):
-                yield Static(id="diff-text")
-            with VerticalScroll(id="info"):
-                yield Static(id="info-text")
+        with VerticalScroll(id="info"):
+            yield Static(id="info-text")
         yield Footer()
 
     def on_mount(self) -> None:
         self.title = self.review.title
         self.sub_title = f"{self.review.local_branch} -> {self.review.remote} {self.review.branch}"
-        self.render_diff()
         self.render_info()
-
-    def render_diff(self) -> None:
-        text = self.review.diff(include_excluded=self.show_excluded) or "(no changes)"
-        self.query_one("#diff-text", Static).update(Syntax(text, "diff", theme="ansi_dark", word_wrap=False))
 
     def render_info(self) -> None:
         r = self.review
@@ -269,11 +257,10 @@ class ReviewApp(App):
         self.review.close_prs = []
         self.set_state("done")
 
-    def action_toggle_excluded(self) -> None:
-        self.show_excluded = not self.show_excluded
-        self.render_diff()
-        self.notify("Showing lock files." if self.show_excluded else "Hiding lock files.")
-
+    def action_full_diff(self) -> None:
+        """The full diff, lock files included, in the user's git pager. Back with q."""
+        with self.suspend():
+            subprocess.run(["git", "log", "-p", "--reverse", f"{self.review.base}..{self.review.sha}"], cwd=self.review.repo)
 
 def open_review(repo: str, branch: str, spec_dir: str, focus: bool = True) -> str:
     """Detect settings, then open a Rex tab running the review pane. Returns the window id."""
@@ -286,8 +273,12 @@ def open_review(repo: str, branch: str, spec_dir: str, focus: bool = True) -> st
             raise RuntimeError(f"missing {spec.path / f}")
     detect_settings(spec, repo)
     command = [os.environ.get("AGENTTOOLS", "agenttools"), str(Path(__file__).resolve()), "pane", repo, branch, str(spec.path)]
+    excludes = spec.get("diff_exclude").splitlines() if spec.has("diff_exclude") else DEFAULT_EXCLUDES
+    diff = ["git", "log", "-p", "--reverse", f"{spec.get('base_ref')}..refs/heads/{branch}", "--", "."]
+    diff += [f":!{p}" for p in excludes if p.strip()]
     try:
-        return rex.open_tab(f"PR: {spec.get('title').splitlines()[0][:40]}", repo, command, focus=focus)
+        return rex.open_tab(f"PR: {spec.get('title').splitlines()[0][:40]}", repo, diff, focus=focus,
+                            right=command, keep_open=True)
     except RuntimeError:
         print("No Rex session to open the review in. Run this in your terminal:\n  "
               + " ".join(shlex.quote(a) for a in command), file=sys.stderr)
