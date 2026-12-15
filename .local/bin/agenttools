@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+"""agenttools: Python with the agenttools venv and the shared library (~/.local/share/agenttools/srcs).
+
+Use it as the interpreter of skill scripts:   #!/usr/bin/env agenttools
+Then `import fit, rex, github, proc` and Textual work. Set up with: make -C ~/.local/share/agenttools
+"""
+import os
+import sys
+from pathlib import Path
+
+here = Path(__file__).resolve()                       # follows the stow symlink into ~/dotfiles
+root = here.parent.parent / "share" / "agenttools"
+python = root / ".venv" / "bin" / "python"
+if not python.exists():
+    sys.exit(f"agenttools: no venv yet, run: make -C {root}")
+path = os.pathsep.join(p for p in (str(root / "srcs"), os.environ.get("PYTHONPATH", "")) if p)
+env = dict(os.environ, PYTHONPATH=path, AGENTTOOLS=str(here))
+os.execve(str(python), [str(python), *sys.argv[1:]], env)
