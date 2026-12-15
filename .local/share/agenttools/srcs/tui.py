@@ -26,7 +26,12 @@ def theme_name() -> str:
 
 
 class ToolApp(App):
-    """Base class for the skill TUIs: terminal colors, light or dark like the system."""
+    """Base class for the skill TUIs: terminal colors, light or dark like the system, no popups."""
+
+    ENABLE_COMMAND_PALETTE = False
+
+    def notify(self, *args, **kwargs) -> None:
+        """No toast notifications."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

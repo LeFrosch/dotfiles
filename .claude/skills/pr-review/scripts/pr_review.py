@@ -139,10 +139,6 @@ class Review:
         q = urllib.parse.urlencode({"expand": "1", "title": self.title, "body": self.body}, quote_via=urllib.parse.quote)
         return f"https://github.com/{self.upstream}/compare/{self.base_branch}...{self.head}{self.branch}?{q}"
 
-    def find_pr(self) -> str:
-        return run("gh", "pr", "list", "-R", self.upstream, "--head", self.branch, "--state", "open",
-                   "--json", "number", "--jq", ".[0].number // empty", check=False)
-
 
 class ReviewApp(tui.ToolApp):
     """What will happen, one key per step: p, w, x, q. The diff is in the pane next to it."""
@@ -161,7 +157,6 @@ class ReviewApp(tui.ToolApp):
         super().__init__()
         self.review = review
         self.state = "new"  # new -> pushed -> done
-        self.new_pr = review.existing_pr
         self._push = push or self.push_in_terminal
         self._open_url = open_url
 
@@ -233,27 +228,18 @@ class ReviewApp(tui.ToolApp):
 
     def action_push(self) -> None:
         if self.review.moved():
-            self.notify(f"{self.review.local_branch} changed since this tab opened. Not pushing. "
-                        "Close the tab and ask for a new one.", severity="error", timeout=10)
+            self.set_state("branch changed since this tab opened, not pushing")
             return
         if self._push(self.review):
-            self.notify("Pushed.")
             self.set_state("done" if self.review.existing_pr or self.review.direct else "pushed")
-        else:
-            self.notify("Push failed.", severity="error")
 
     def action_web(self) -> None:
         self._open_url(self.review.compare_url())
-        self.notify("Opened the pre-filled PR form. Create the PR there.")
         self.set_state("done")
 
     def action_close_superseded(self) -> None:
-        if not self.new_pr:
-            self.new_pr = self.review.find_pr()
         for n in self.review.close_prs:
             self._open_url(f"https://github.com/{self.review.upstream}/pull/{n}")
-        hint = f" Close with: Superseded by #{self.new_pr}" if self.new_pr else ""
-        self.notify(f"Opened {' '.join('#' + n for n in self.review.close_prs)}.{hint}", timeout=15)
         self.review.close_prs = []
         self.set_state("done")
 
@@ -261,6 +247,7 @@ class ReviewApp(tui.ToolApp):
         """The full diff, lock files included, in the user's git pager. Back with q."""
         with self.suspend():
             subprocess.run(["git", "log", "-p", "--reverse", f"{self.review.base}..{self.review.sha}"], cwd=self.review.repo)
+
 
 def open_review(repo: str, branch: str, spec_dir: str, focus: bool = True) -> str:
     """Detect settings, then open a Rex tab running the review pane. Returns the window id."""
