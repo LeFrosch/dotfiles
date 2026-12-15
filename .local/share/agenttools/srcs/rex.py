@@ -19,13 +19,22 @@ def session_args() -> list[str] | None:
     return ["-s", sessions[0]] if len(sessions) == 1 else None
 
 
-def open_tab(title: str, cwd: str, command: list[str], focus: bool = True) -> str:
-    """Open a tab running command and return its window id. RuntimeError if there's no session."""
+def open_tab(title: str, cwd: str, command: list[str], focus: bool = True,
+             right: list[str] | None = None, ratio: int = 45, keep_open: bool = False) -> str:
+    """Open a tab running command, optionally with a second command split off to the right.
+
+    Returns the window id. keep_open keeps the left pane visible after its command exits.
+    RuntimeError if there's no Rex session.
+    """
     session = session_args()
     if session is None:
         raise RuntimeError("no Rex session found")
-    created = json.loads(run("rex", "window", "new", *session, title, "-c", cwd,
-                             f"--focus={'true' if focus else 'false'}", "--json", "--", *command))
+    focus_flag = f"--focus={'true' if focus else 'false'}"
+    created = json.loads(run("rex", "window", "new", *session, title, "-c", cwd, focus_flag,
+                             *(["--keep-open"] if keep_open else []), "--json", "--", *command))
+    if right:
+        run("rex", "split", *session, "-b", created["block_ids"][0], "--split=right", "--ratio", str(ratio),
+            "-c", cwd, focus_flag, "--json", "--", *right)
     return created["window_id"]
 
 
