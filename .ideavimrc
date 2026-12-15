@@ -1,7 +1,7 @@
 set number
-set noerrorbells
 set incsearch
 set scrolloff=5
+set ideaeditor+=chat
 
 " highlight copied text
 Plug 'machakann/vim-highlightedyank'
@@ -50,6 +50,9 @@ nmap gt :action GotoTypeDeclaration<CR>
 
 nmap ]i :action GotoNextError<CR>
 nmap [i :action GotoPreviousError<CR>
+
+nmap <C-o> :action Back<CR>
+nmap <C-i> :action Forward<CR>
 
 " code actions
 map  <leader>cf :action ReformatCode<CR>
