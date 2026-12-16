@@ -84,10 +84,18 @@ local function class_search()
   }
 end
 
+local function mention_files(opts)
+  opts.attach_mappings = function()
+    te_actions.select_default:replace(my_actions.insert_mentions)
+    return true
+  end
+  api.find_files(opts)
+end
+
 keymap_search('<leader>?', api.oldfiles, '[?] Find recently opened files')
 keymap_search('<leader><space>', switcher, '[ ] Switcher')
 keymap_search('<leader>/', api.current_buffer_fuzzy_find, '[/] Fuzzily search in current buffer')
-keymap_search('<leader>sf', api.find_files, '[S]earch [F]iles')
+keymap_search('<leader>sf', vim.g.prompt_agent and mention_files or api.find_files, '[S]earch [F]iles')
 keymap_search('<leader>sh', api.help_tags, '[S]earch [H]elp')
 keymap_search('<leader>sg', api.live_grep, '[S]earch by [G]rep')
 keymap_search('<leader>sr', api.resume, '[S]earch [R]esume')

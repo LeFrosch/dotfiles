@@ -1,5 +1,8 @@
 {
   "apiKeyHelper": "cat ~/.claude/api-key",
+  "env": {
+    "VISUAL": "nvim-prompt claude"
+  },
   "permissions": {
     "defaultMode": "plan"
   },

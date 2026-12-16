@@ -6,5 +6,6 @@
       "read_file(~/dotfiles)"
     ]
   },
-  "toolPermission": "always-proceed"
+  "toolPermission": "always-proceed",
+  "editor": "nvim-prompt agy"
 }

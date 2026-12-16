@@ -1,0 +1,4 @@
+#!/bin/bash
+agent=$1
+shift
+exec nvim --cmd "let g:prompt_agent = '$agent'" "$@"
