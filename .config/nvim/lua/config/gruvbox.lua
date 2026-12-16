@@ -5,10 +5,10 @@ require('gruvbox').setup {
   overrides = {
     -- Dialog
     NormalDialog = {
-      fg = colors.light0,
+      link = 'GruvboxFg0',
     },
     FloatBorder = {
-      fg = colors.light2,
+      link = 'GruvboxFg2',
     },
 
     -- Mason
@@ -33,7 +33,7 @@ require('gruvbox').setup {
       link = 'FloatBorder',
     },
     TelescopePreviewDirectory = {
-      fg = colors.bright_blue,
+      link = 'GruvboxBlue',
     },
 
     -- Popups
