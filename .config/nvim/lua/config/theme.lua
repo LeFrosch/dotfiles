@@ -54,4 +54,13 @@ require('gruvbox').setup {
   }
 }
 
-vim.cmd.colorscheme('gruvbox')
+local function apply_colorscheme()
+  vim.cmd.colorscheme(vim.o.background == 'light' and 'wildcharm' or 'gruvbox')
+end
+
+vim.api.nvim_create_autocmd('OptionSet', {
+  pattern = 'background',
+  callback = apply_colorscheme,
+})
+
+apply_colorscheme()

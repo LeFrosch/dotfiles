@@ -24,7 +24,7 @@ local plugins = {
     lazy = false,
     priority = 1000,
     config = function()
-      require('config.gruvbox')
+      require('config.theme')
     end
   },
 
