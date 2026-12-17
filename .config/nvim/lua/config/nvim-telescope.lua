@@ -19,6 +19,11 @@ require('telescope').setup {
       }
     }
   },
+  pickers = {
+    live_grep = {
+      additional_args = { '--hidden', '--glob', '!**/.git/*' },
+    },
+  },
   extensions = {
     file_browser = {
       grouped = true,
