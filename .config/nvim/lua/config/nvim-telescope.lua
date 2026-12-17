@@ -2,6 +2,7 @@ local api = require('telescope.builtin')
 local te_actions = require('telescope.actions')
 local fb_actions = require('telescope._extensions.file_browser.actions')
 local my_actions = require('impl.telescope-actions')
+local prompt = require('prompt')
 
 require('telescope').setup {
   defaults = {
@@ -84,25 +85,17 @@ local function class_search()
   }
 end
 
-local function mention_files(opts)
-  opts.attach_mappings = function()
-    te_actions.select_default:replace(my_actions.insert_mentions)
-    return true
-  end
-  api.find_files(opts)
-end
-
-keymap_search('<leader>?', api.oldfiles, '[?] Find recently opened files')
+keymap_search('<leader>?', prompt.mention_picker(api.oldfiles), '[?] Find recently opened files')
 keymap_search('<leader><space>', switcher, '[ ] Switcher')
 keymap_search('<leader>/', api.current_buffer_fuzzy_find, '[/] Fuzzily search in current buffer')
-keymap_search('<leader>sf', vim.g.prompt_agent and mention_files or api.find_files, '[S]earch [F]iles')
+keymap_search('<leader>sf', prompt.mention_picker(api.find_files), '[S]earch [F]iles')
 keymap_search('<leader>sh', api.help_tags, '[S]earch [H]elp')
-keymap_search('<leader>sg', api.live_grep, '[S]earch by [G]rep')
+keymap_search('<leader>sg', prompt.mention_picker(api.live_grep), '[S]earch by [G]rep')
 keymap_search('<leader>sr', api.resume, '[S]earch [R]esume')
 keymap_search('<Leader>ss', api.lsp_document_symbols, '[S]earch [S]tructure')
 keymap_search('<Leader>se', api.lsp_dynamic_workspace_symbols, '[S]earch [E]verywehre')
 keymap_search('<Leader>sc', class_search, '[S]earch [C]lass')
-keymap_search('<Leader>sw', api.git_status, '[S]earch [W]orkingset')
+keymap_search('<Leader>sw', prompt.mention_picker(api.git_status), '[S]earch [W]orkingset')
 
 keymap_search('<leader>sd', api.diagnostics, '[S]earch [D]iagnostics')
 

@@ -15,9 +15,9 @@ if not vim.loop.fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
+-- settings
 vim.g.loaded_nvim_dir_plugin = true
 
--- settings
 vim.o.errorbells = false
 vim.o.number = true
 vim.o.relativenumber = true
@@ -38,6 +38,9 @@ vim.cmd('autocmd! BufLeave * if &modifiable && &buftype ==# "" | :update! | endi
 
 -- mappings
 require('mapping')
+
+-- prompt mode
+require('prompt').setup()
 
 -- plugins
 require('config.lazy')
