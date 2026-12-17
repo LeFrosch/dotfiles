@@ -12,6 +12,7 @@ bindkey -M vicmd "k" down-line-or-beginning-search
 export ZVM_VI_INSERT_ESCAPE_BINDKEY="jj"
 
 export EDITOR="nvim"
+export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml"
 
 # copy/paste aliases on linux
 if [[ $(uname -s) == "Linux" ]]; then
