@@ -4,6 +4,16 @@ local fb_actions = require('telescope._extensions.file_browser.actions')
 local my_actions = require('impl.telescope-actions')
 local prompt = require('prompt')
 
+local excluded_hidden_dirs = { '.git' }
+
+local function search_hidden_args()
+  local args = { '--hidden' }
+  for _, dir in ipairs(excluded_hidden_dirs) do
+    vim.list_extend(args, { '--glob', '!**/' .. dir .. '/*' })
+  end
+  return args
+end
+
 require('telescope').setup {
   defaults = {
     initial_mode = 'normal',
@@ -20,8 +30,11 @@ require('telescope').setup {
     }
   },
   pickers = {
+    find_files = {
+      find_command = vim.list_extend({ 'rg', '--files', '--color', 'never' }, search_hidden_args()),
+    },
     live_grep = {
-      additional_args = { '--hidden', '--glob', '!**/.git/*' },
+      additional_args = search_hidden_args(),
     },
   },
   extensions = {
