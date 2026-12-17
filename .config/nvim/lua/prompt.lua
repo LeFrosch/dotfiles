@@ -19,8 +19,11 @@ function M.setup()
 end
 
 -- mentions
-local function mention(path)
-  path = vim.fn.fnamemodify(path, ':.')
+local function mention(entry)
+  local path = vim.fn.fnamemodify(entry.path or entry.filename or entry.value, ':.')
+  if entry.lnum then
+    path = path .. '#L' .. entry.lnum
+  end
   if path:find('%s') then
     path = '"' .. path .. '"'
   end
@@ -42,7 +45,7 @@ local function insert_selected_mentions(prompt_bufnr)
 
   local mentions = {}
   for _, entry in ipairs(entries) do
-    local text = mention(entry.path or entry.filename or entry.value)
+    local text = mention(entry)
     if not vim.tbl_contains(mentions, text) then
       table.insert(mentions, text)
     end
