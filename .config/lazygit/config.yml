@@ -6,17 +6,15 @@ keybinding:
 gui:
   border: 'rounded'
   theme:
-    lightTheme: false
     activeBorderColor:
-      - "#fbf1c7"
+      - blue
       - bold
     inactiveBorderColor:
-      - "#a89984"
+      - default
     optionsTextColor:
-      - "#665c54"
+      - blue
     selectedLineBgColor:
-      - "#292e42"
-      - bold
+      - reverse
     selectedRangeBgColor:
-      - "#89ddff"
+      - reverse
   showBottomLine: false
